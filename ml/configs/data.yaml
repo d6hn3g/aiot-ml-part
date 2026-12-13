@@ -1,0 +1,33 @@
+# Nguồn dữ liệu, lưới thời gian, múi giờ.
+source: export_csv            # export_csv | postgres | public_mendeley | simulation
+grid_freq_minutes: 5
+local_tz: Asia/Ho_Chi_Minh    # chỉ dùng để tính giờ trong ngày; lưu trữ luôn UTC
+# Ô lưới gán nhãn theo MÉP PHẢI: ô t chứa số đo trong (t-5', t]  -> không lấy thông tin sau t.
+grid_label: right
+grid_tolerance_seconds: 30   # số đo trễ <= 30 s sau mốc vẫn thuộc mốc đó
+aggregation:                  # cách gộp khi có > 1 số đo trong một ô 5 phút (dữ liệu 1 phút)
+  sm_pct: median
+  temp_c: mean
+  rh_pct: mean
+  lux: mean
+  light_pct: mean
+min_samples_per_cell: 1       # dữ liệu 1 phút: đặt 3 (ít nhất 3/5 phút hợp lệ)
+paths:
+  telemetry_csv: ../data/raw/telemetry.csv
+  irrigations_csv: ../data/raw/irrigations.csv
+  processed_dir: ../data/processed
+  artifacts_dir: artifacts
+dataset_version: ds-v0.1
+rule_version: rule-v1
+postgres:
+  url_env: ML_DB_URL          # đọc URL kết nối từ biến môi trường, không ghi mật khẩu ở đây
+  telemetry_query: >
+    SELECT r.measured_at AS timestamp, d.zone_id, d.node_id, p.sm_pct, p.temp_c, p.rh_pct, p.lux,
+           p.sensor_flag, p.water_flag, p.rule_version, p.calibration_version
+    FROM measurements_processed p
+    JOIN measurements_raw r ON r.id = p.raw_id
+    JOIN devices d ON d.id = r.device_id
+    WHERE p.rule_version = %(rule_version)s AND r.measured_at IS NOT NULL
+  irrigations_query: >
+    SELECT c.zone_id, e.finished_at AS timestamp, e.water_ml, e.outcome
+    FROM irrigation_events e JOIN commands c ON c.cmd_id = e.cmd_id

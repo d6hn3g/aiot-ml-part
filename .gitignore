@@ -1,0 +1,23 @@
+# Local environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments (including WSL/Windows environments)
+.venv/
+venv/
+env/
+
+# Local editor settings
+.vscode/
+
+# Python-generated files
+__pycache__/
+*.egg-info/
+.pytest_cache/
+
+# Generated ML artifacts and reports; preserve directory placeholders
+/ml/artifacts/*
+!/ml/artifacts/.gitkeep
+/ml/reports/*
+!/ml/reports/.gitkeep

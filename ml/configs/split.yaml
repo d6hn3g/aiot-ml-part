@@ -1,0 +1,7 @@
+train: 0.70
+val: 0.15
+test: 0.15
+gap_steps: 11
+rolling_origin:
+  n_folds: 4
+  min_train_frac: 0.4

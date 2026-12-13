@@ -1,0 +1,9 @@
+# Luật hai ngưỡng có trễ (dùng chung với server/decision/threshold.py)
+theta_on: 40.5             # SM <= theta_on  -> bắt đầu đợt tưới (xung + nghỉ thấm, lặp lại)
+theta_off: 50.0            # SM >= theta_off -> kết thúc đợt tưới
+bands:                     # phân tích theo vùng ẩm (%)
+  dry: [0.0, 45.0]
+  mid: [45.0, 55.0]
+  wet: [55.0, 100.0]
+near_threshold: [37.5, 44.5]
+hour_bins: [0, 6, 12, 18, 24]

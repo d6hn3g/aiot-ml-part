@@ -1,0 +1,199 @@
+data:
+  source: export_csv
+  grid_freq_minutes: 5
+  local_tz: Asia/Ho_Chi_Minh
+  grid_label: right
+  grid_tolerance_seconds: 30
+  aggregation:
+    sm_pct: median
+    temp_c: mean
+    rh_pct: mean
+    lux: mean
+    light_pct: mean
+  min_samples_per_cell: 1
+  paths:
+    telemetry_csv: ../data/raw/telemetry.csv
+    irrigations_csv: ../data/raw/irrigations.csv
+    processed_dir: ../data/processed
+    artifacts_dir: artifacts
+  dataset_version: ds-sim-v0.1
+  rule_version: rule-v1
+  postgres:
+    url_env: ML_DB_URL
+    telemetry_query: "SELECT r.measured_at AS timestamp, d.zone_id, d.node_id, p.sm_pct,\
+      \ p.temp_c, p.rh_pct, p.lux,\n       p.sensor_flag, p.water_flag, p.rule_version,\
+      \ p.calibration_version\nFROM measurements_processed p JOIN measurements_raw\
+      \ r ON r.id = p.raw_id JOIN devices d ON d.id = r.device_id WHERE p.rule_version\
+      \ = %(rule_version)s AND r.measured_at IS NOT NULL\n"
+    irrigations_query: 'SELECT c.zone_id, e.finished_at AS timestamp, e.water_ml,
+      e.outcome FROM irrigation_events e JOIN commands c ON c.cmd_id = e.cmd_id
+
+      '
+quality:
+  physical_limits:
+    sm_pct:
+    - 0.0
+    - 100.0
+    temp_c:
+    - -10.0
+    - 60.0
+    rh_pct:
+    - 0.0
+    - 100.0
+    lux:
+    - 0.0
+    - 120000.0
+    light_pct:
+    - 0.0
+    - 100.0
+  max_gap_interp: 2
+  step_anomaly: 20.0
+  flatline_k: 24
+  flatline_tol: 1.0e-06
+features:
+  light_column: lux
+  lstm:
+  - sm_pct
+  - temp_c
+  - rh_pct
+  - '{light}'
+  - irrigation_ml
+  - hour_sin
+  - hour_cos
+  - delta_sm
+  rf:
+  - sm_pct
+  - temp_c
+  - rh_pct
+  - '{light}'
+  - irrigation_ml
+  - hour_sin
+  - hour_cos
+  - delta_sm
+  - minutes_since_irrigation
+  minutes_since_irrigation_cap: 720
+windows:
+  lookback: 6
+  horizon: 6
+  soak_minutes: 15
+  fit_exclude_future_irrigation: true
+split:
+  train: 0.7
+  val: 0.15
+  test: 0.15
+  gap_steps: 11
+  rolling_origin:
+    n_folds: 4
+    min_train_frac: 0.4
+baseline:
+  model: persistence
+rf:
+  model: rf
+  input: flatten
+  target: delta
+  n_estimators: 200
+  min_samples_leaf: 5
+  max_depth: null
+  max_features: 0.5
+  n_jobs: -1
+  seed: 42
+  hpo_grid:
+    n_estimators:
+    - 100
+    - 300
+    min_samples_leaf:
+    - 2
+    - 5
+    - 10
+    max_depth:
+    - null
+    - 12
+lstm:
+  model: lstm
+  target: delta
+  hidden_size: 32
+  num_layers: 1
+  dropout: 0.0
+  lr: 0.001
+  batch_size: 256
+  max_epochs: 100
+  patience: 10
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  hpo_grid:
+    hidden_size:
+    - 16
+    - 32
+    num_layers:
+    - 1
+    - 2
+    dropout:
+    - 0.0
+    - 0.1
+eval:
+  theta_on: 40.5
+  theta_off: 50.0
+  bands:
+    dry:
+    - 0.0
+    - 45.0
+    mid:
+    - 45.0
+    - 55.0
+    wet:
+    - 55.0
+    - 100.0
+  near_threshold:
+  - 37.5
+  - 44.5
+  hour_bins:
+  - 0
+  - 6
+  - 12
+  - 18
+  - 24
+serving:
+  history_steps: 300
+  stale_minutes: 10
+  latency_budget_ms: 100
+  max_scaled_excursion: 0.5
+simulation:
+  seed: 7
+  days: 75
+  start: '2026-01-05T00:00:00Z'
+  zones:
+  - zone_1
+  - zone_2
+  weather:
+    t_mean: 29.0
+    t_amp: 4.0
+    rh_mean: 75.0
+    rh_per_degC: -3.0
+    lux_max: 40000.0
+    cloud_prob: 0.35
+  soil:
+    sm_init: 55.0
+    k0_per_hour: 0.55
+    alpha: 1.2
+    beta: 0.8
+    gain_per_ml: 0.12
+    infiltration_steps: 3
+    noise_sd: 0.25
+  controller:
+    pulse_ml: 17.0
+    pulse_ml_sd: 1.5
+    random_irrigation_prob: 0.003
+    water_unknown_prob: 0.02
+  faults:
+    missing_short_rate: 0.004
+    missing_long_rate: 0.0006
+    outlier_rate: 0.002
+    duplicate_rate: 0.003
+    flatline_events: 2
+    step_events: 4
+    late_buffered_rate: 0.01
+    env_fault_rate: 0.001

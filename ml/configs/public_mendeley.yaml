@@ -1,0 +1,32 @@
+# Ghi đè cấu hình khi chạy thử trên "IoT-based Smart Irrigation Dataset" (Mendeley 8h6s8y3gz2, 97 ngày, 1 phút).
+# Chỉ dùng để KIỂM CHỨNG PIPELINE, không phải kết quả độ chính xác của hệ thống thật.
+data:
+  source: public_mendeley
+  min_samples_per_cell: 3
+  dataset_version: ds-public-v0.1
+  public:
+    path: ../data/external/mendeley_8h6s8y3gz2/IoT_Smart_Irrigation.csv
+    timestamp_col: Timestamp
+    timestamp_unit: s              # epoch giây UTC; đặt null nếu là chuỗi ngày giờ
+    timestamp_tz: UTC              # múi giờ nếu cột thời gian là chuỗi không kèm múi giờ
+    env: {temp_c: Env Temp, rh_pct: Humidity, light_pct: LDR}
+    zones:
+      zone_1: {sm_pct: Soil Moisture 1, pump: Keladi}
+      zone_2: {sm_pct: Soil Moisture 2, pump: Jasmine}
+    # Mức lọc theo phút trước khi gộp 5 phút (điểm kẹt biên, mã lỗi nhiệt độ -127/85/<1)
+    minute_limits:
+      sm_pct: [5.0, 98.0]
+      temp_c: [10.0, 48.0]
+      rh_pct: [15.0, 100.0]
+      light_pct: [0.0, 100.0]
+    minute_step_limit: {sm_pct: 10.0, light_pct: 30.0}
+    pump_flow_ml_per_min: 100.0    # GIẢ ĐỊNH để quy phút bơm -> mL (dataset không có lượng nước)
+    min_on_minutes_per_cell: 2     # bỏ lật rơ-le đơn lẻ 1 phút (chỉ xét trong ô, không nhìn tương lai)
+features:
+  light_column: light_pct          # dataset chỉ có LDR theo %, KHÔNG có lux
+quality:
+  physical_limits:
+    sm_pct: [5.0, 98.0]
+    temp_c: [10.0, 48.0]
+    rh_pct: [15.0, 100.0]
+    light_pct: [0.0, 100.0]

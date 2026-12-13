@@ -1,0 +1,4 @@
+history_steps: 300         # Predictor cần >= (cap minutes_since / 5) + L + flatline_k mốc lịch sử
+stale_minutes: 10          # mốc cuối cũ hơn 10 phút so với now -> từ chối (STALE_DATA)
+latency_budget_ms: 100
+max_scaled_excursion: 0.5   # đặc trưng (đã chuẩn hóa) ngoài [-0.5, 1.5] -> OUT_OF_RANGE

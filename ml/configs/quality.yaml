@@ -1,0 +1,11 @@
+# Ngưỡng vật lý: ngoài dải -> NaN + cờ (không điền 0, không sao chép số cũ)
+physical_limits:
+  sm_pct: [0.0, 100.0]
+  temp_c: [-10.0, 60.0]
+  rh_pct: [0.0, 100.0]
+  lux: [0.0, 120000.0]
+  light_pct: [0.0, 100.0]
+max_gap_interp: 2        # nội suy tối đa 2 mẫu liên tiếp, DÙNG CHUNG cho huấn luyện và suy luận
+step_anomaly: 20.0       # |ΔSM| > 20 điểm % giữa 2 mốc liền kề, không có tưới xen giữa -> INVALID
+flatline_k: 24           # SM không đổi trong 24 mốc liên tiếp (2 giờ) -> INVALID (chỉ nhìn quá khứ)
+flatline_tol: 1.0e-6

@@ -1,0 +1,23 @@
+# Danh sách đặc trưng cho từng mô hình. Chỉ dùng thông tin <= t.
+light_column: lux          # hệ thống thật dùng lux (BH1750); dataset công khai ghi đè thành light_pct
+lstm:                      # tensor (batch, 6, 8)
+  - sm_pct
+  - temp_c
+  - rh_pct
+  - "{light}"
+  - irrigation_ml
+  - hour_sin
+  - hour_cos
+  - delta_sm
+rf:                        # bảng: làm phẳng cửa sổ hoặc bộ lag gọn (xem rf.yaml)
+  - sm_pct
+  - temp_c
+  - rh_pct
+  - "{light}"
+  - irrigation_ml
+  - hour_sin
+  - hour_cos
+  - delta_sm
+  - minutes_since_irrigation
+minutes_since_irrigation_cap: 720   # phút; giá trị trần khi chưa thấy lần tưới nào trong lịch sử
+# Lưu ý: KHÔNG dùng sm_rise_12 (mã hóa lại trạng thái chu trình bơm của luật ngưỡng).

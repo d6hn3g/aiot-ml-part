@@ -1,0 +1,33 @@
+seed: 7
+days: 75
+start: "2026-01-05T00:00:00Z"
+zones: [zone_1, zone_2]
+weather:
+  t_mean: 29.0
+  t_amp: 4.0
+  rh_mean: 75.0
+  rh_per_degC: -3.0
+  lux_max: 40000.0
+  cloud_prob: 0.35
+soil:
+  sm_init: 55.0
+  k0_per_hour: 0.55        # tốc độ khô nền (điểm %/giờ)
+  alpha: 1.2               # ảnh hưởng nhiệt độ
+  beta: 0.8                # ảnh hưởng ánh sáng
+  gain_per_ml: 0.12        # điểm % tăng trên 1 mL (sau khi thấm)
+  infiltration_steps: 3    # nước thấm dần trong 3 mốc
+  noise_sd: 0.25
+controller:
+  pulse_ml: 17.0           # ≈ 10 s ở 100 mL/phút
+  pulse_ml_sd: 1.5
+  random_irrigation_prob: 0.003   # tưới ngẫu nhiên để mô hình không chỉ học luật ngưỡng
+  water_unknown_prob: 0.02        # cân lỗi -> water_ml = null
+faults:
+  missing_short_rate: 0.004       # thiếu 1–2 mẫu
+  missing_long_rate: 0.0006       # thiếu dài 3–30 mẫu
+  outlier_rate: 0.002
+  duplicate_rate: 0.003
+  flatline_events: 2
+  step_events: 4
+  late_buffered_rate: 0.01
+  env_fault_rate: 0.001

@@ -1,0 +1,13 @@
+model: rf
+input: flatten             # flatten (6×F) | compact (đặc trưng bước t + lag SM 1..5)
+target: delta              # học Δ = SM_{t+6} - SM_t rồi cộng lại SM_t
+n_estimators: 200
+min_samples_leaf: 5
+max_depth: null
+max_features: 0.5
+n_jobs: -1
+seed: 42
+hpo_grid:
+  n_estimators: [100, 300]
+  min_samples_leaf: [2, 5, 10]
+  max_depth: [null, 12]

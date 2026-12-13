@@ -1,0 +1,7 @@
+lookback: 6                # L = 6 bước (30 phút)
+horizon: 6                 # H = 6 bước -> dự báo SM tại t+6 (30 phút)
+soak_minutes: 15           # khoảng nghỉ thấm sau lần tưới hoàn tất
+# natural_drying: không có tưới trong [t-5, t+6] và không nằm trong khoảng nghỉ thấm
+# Học/chọn mô hình chỉ trên cửa sổ KHÔNG có tưới trong (t, t+H] (xem dataset.fit_subset).
+# Áp như nhau cho Train và Validation khi chọn mô hình; Test được báo cáo đầy đủ theo lát cắt.
+fit_exclude_future_irrigation: true
